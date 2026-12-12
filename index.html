@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Kosmik Hujum v2.0 — Neon Arkada</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-wrapper">
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- HUD (Yuqori panel) -->
+    <div id="hud" class="hidden">
+      <div class="hud-left">
+        <div class="stat-pill">
+          <span class="label">BALL</span>
+          <span id="scoreVal" class="value">0</span>
+        </div>
+        <div class="stat-pill">
+          <span class="label">REKORD</span>
+          <span id="highScoreVal" class="value gold">0</span>
+        </div>
+        <div class="stat-pill">
+          <span class="label">TO'LQIN</span>
+          <span id="waveVal" class="value cyan">1</span>
+        </div>
+        <div id="comboBadge" class="combo-badge hidden">x1</div>
+      </div>
+
+      <div class="hud-center">
+        <div class="bar-group">
+          <span class="bar-label">JON</span>
+          <div id="hpBar" class="hp-hearts"></div>
+        </div>
+        <div class="bar-group">
+          <span class="bar-label">MEGA NOVA</span>
+          <div class="nova-meter">
+            <div id="novaFill" class="nova-fill" style="width: 0%;"></div>
+            <span id="novaText" class="nova-text">0%</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <div class="stat-pill coin-pill">
+          <span>🪙</span>
+          <span id="hudCoinsVal" class="value gold">0</span>
+        </div>
+        <button id="novaBtn" class="icon-btn nova-btn" title="Mega Nova (E / Shift)" disabled>💥 NOVA</button>
+        <button id="soundBtn" class="icon-btn" title="Ovozni yoqish/o'chirish">🔊</button>
+        <button id="pauseBtn" class="icon-btn" title="Pauza (P)">⏸️</button>
+      </div>
+    </div>
+
+    <!-- Boss HP Panel -->
+    <div id="bossHud" class="boss-hud hidden">
+      <div class="boss-title">⚠️ GALAKTIKA DREDNOUTI</div>
+      <div class="boss-bar-bg">
+        <div id="bossHpFill" class="boss-hp-fill" style="width: 100%;"></div>
+      </div>
+    </div>
+
+    <!-- Boss Siren Banner -->
+    <div id="bossAlert" class="boss-alert hidden">
+      <div class="alert-box">
+        <div class="alert-icon">🚨</div>
+        <div class="alert-text">OGOHLANTIRISH: ULKAN BOSS YAQINLASHMOQDA!</div>
+      </div>
+    </div>
+
+    <!-- Missiya Banner -->
+    <div id="missionToast" class="mission-toast hidden">
+      <div id="missionToastText">🎯 Missiya bajarildi! +50 🪙</div>
+    </div>
+
+    <!-- Bosh menyu -->
+    <div id="startScreen" class="overlay">
+      <div class="card main-card">
+        <div class="version-tag">VERSIYA 2.0 • NEON KIBER-ARKADA</div>
+        <h1 class="game-title">KOSMIK HUJUM</h1>
+        <p class="subtitle">Galaktikani dushman flotiliyalari va ulkan Drednoutlardan himoya qiling!</p>
+
+        <div class="top-balance-bar">
+          <div class="balance-item">
+            <span>🪙 Balans:</span>
+            <strong id="menuCoinsVal" class="gold">0</strong>
+          </div>
+          <div class="balance-item">
+            <span>🏆 Eng yuqori ball:</span>
+            <strong id="menuHighScoreVal" class="cyan">0</strong>
+          </div>
+          <div class="balance-item">
+            <span>🚀 Kema:</span>
+            <strong id="menuShipName" class="pink">Qiruvchi</strong>
+          </div>
+        </div>
+
+        <div class="menu-actions">
+          <button id="startBtn" class="btn primary-btn">🚀 JANGNI BOSHLASH</button>
+          <button id="hangarBtn" class="btn secondary-btn">🛠️ ANGAR VA DO'KON</button>
+          <button id="missionsBtn" class="btn secondary-btn">🎯 MISSIYALAR</button>
+        </div>
+
+        <div class="controls-grid">
+          <div class="control-item">
+            <strong>Boshqaruv:</strong> WASD / Strelkalar yoki Sichqoncha / Sensorli ekran
+          </div>
+          <div class="control-item">
+            <strong>Otish:</strong> Avtomatik + Probel (Space)
+          </div>
+          <div class="control-item">
+            <strong>Mega Nova:</strong> 100% da <code>E</code> / <code>Shift</code> yoki NOVA tugmasi
+          </div>
+          <div class="control-item">
+            <strong>Pauza:</strong> <code>P</code> yoki <code>Esc</code> tugmasi
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Angar va Do'kon -->
+    <div id="hangarScreen" class="overlay hidden">
+      <div class="card wide-card">
+        <div class="modal-header">
+          <h2>🛠️ ANGAR VA KIBER-DO'KON</h2>
+          <div class="balance-pill">🪙 <span id="hangarCoinsVal">0</span></div>
+        </div>
+
+        <h3 class="section-title">Kosmik Kemalar</h3>
+        <div id="shipsList" class="cards-grid"></div>
+
+        <h3 class="section-title">Doimiy Kuchaytirgichlar</h3>
+        <div id="upgradesList" class="cards-grid"></div>
+
+        <div class="modal-footer">
+          <button id="closeHangarBtn" class="btn secondary-btn">⬅️ Bosh menyuga qaytish</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Missiyalar oynasi -->
+    <div id="missionsScreen" class="overlay hidden">
+      <div class="card wide-card">
+        <div class="modal-header">
+          <h2>🎯 JANGOVIY MISSIYALAR</h2>
+          <div class="balance-pill">🪙 <span id="missionsCoinsVal">0</span></div>
+        </div>
+        <div id="missionsList" class="missions-list"></div>
+        <div class="modal-footer">
+          <button id="closeMissionsBtn" class="btn secondary-btn">⬅️ Bosh menyuga qaytish</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pauza oynasi -->
+    <div id="pauseScreen" class="overlay hidden">
+      <div class="card">
+        <h2>⏸️ O'YIN TO'XTATILDI</h2>
+        <p class="subtitle">Nafas rostlang, komandir!</p>
+        <div class="menu-actions">
+          <button id="resumeBtn" class="btn primary-btn">▶️ Davom ettirish</button>
+          <button id="restartFromPauseBtn" class="btn secondary-btn">🔄 Qayta boshlash</button>
+          <button id="exitToMenuBtn" class="btn danger-btn">🏠 Bosh menyu</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Game Over oynasi -->
+    <div id="gameOverScreen" class="overlay hidden">
+      <div class="card">
+        <div class="gameover-badge">MISSIA YAKUNLANDI</div>
+        <h2 class="gameover-title">KEMA HALOK BO'LDI</h2>
+        <div class="summary-grid">
+          <div class="summary-box">
+            <span>Yakuniy Ball</span>
+            <strong id="finalScoreVal" class="cyan">0</strong>
+          </div>
+          <div class="summary-box">
+            <span>To'lqin</span>
+            <strong id="finalWaveVal" class="pink">1</strong>
+          </div>
+          <div class="summary-box">
+            <span>Topilgan Tanga</span>
+            <strong id="earnedCoinsVal" class="gold">+0</strong>
+          </div>
+          <div class="summary-box">
+            <span>Eng Yuqori Ball</span>
+            <strong id="finalHighScoreVal" class="gold">0</strong>
+          </div>
+        </div>
+        <div class="menu-actions">
+          <button id="retryBtn" class="btn primary-btn">🔄 Qayta o'ynash</button>
+          <button id="goHangarFromEndBtn" class="btn secondary-btn">🛠️ Angar</button>
+          <button id="goMenuFromEndBtn" class="btn secondary-btn">🏠 Bosh menyu</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
